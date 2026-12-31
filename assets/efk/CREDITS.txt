@@ -1,0 +1,16 @@
+SUMUD - efek partikel (Effekseer)
+
+Runtime: EffekseerForWebGL 1.70 (effekseer.js, effekseer.wasm)
+  (c) Effekseer Project, lisensi MIT - lihat LICENSE-EffekseerForWebGL.txt
+  https://github.com/effekseer/EffekseerForWebGL
+
+Efek (.efk) dikonversi dari paket kontribusi resmi Effekseer (CC0 / CC-0),
+https://effekseer.github.io/ (bagian contributes). Terima kasih kepada
+Effekseer dan para kontributor:
+  blastB/  <- AndrewFM01 / fire            (AndrewFM)
+  dust/    <- Pierre01 / SonicBoom         (Pierre)
+  flame/   <- MAGICALxSPIRAL / FirePot1    (MAGICALxSPIRAL)
+  hit/     <- MAGICALxSPIRAL / Impact      (MAGICALxSPIRAL)
+Tekstur di tiap folder berasal dari paket yang sama (sebagian diperkecil).
+Lapisan "distortion" dimatikan (tidak bisa digambar di buffer adegan game).
+Konversi .efkproj -> .efk memakai EffekseerCore (MIT), tag 170e.
