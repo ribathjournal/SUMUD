@@ -4,7 +4,7 @@
 (()=>{const W=window;if(!(matchMedia('(hover:none)').matches||(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches))||/[?&]berat\b/.test(location.search))return;
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 // a page that is left says so; one that was shut down by the phone does not
-let jt=+(LS('sumud_hpn2')||0),lalu='';if(LS('sumud_hpr')&&LS('sumud_hpv')==='2'){SS('sumud_hpn2',jt=Math.min(3,jt+1));lalu=LS('sumud_hpj')||'awal';}SS('sumud_hpv','2');
+let jt=+(LS('sumud_hpn3')||0),lalu='';if(LS('sumud_hpr')&&LS('sumud_hpv')==='3'){SS('sumud_hpn3',jt=Math.min(3,jt+1));lalu=LS('sumud_hpj')||'awal';}SS('sumud_hpv','3');
 const on=()=>SS('sumud_hpr','1'),off=()=>SS('sumud_hpr',null);on();addEventListener('pagehide',off);addEventListener('pageshow',on);document.addEventListener('visibilitychange',()=>document.hidden?off():on());
 const m=location.search.match(/[?&]hpt=(\d)/);if(m)jt=+m[1];const t=m||W.HPP?Math.min(2,jt):2;if(!LS('sumud_gfx')||t)SS('sumud_gfx','ringan');
 const PQ=W.HPP||null,HP=W.HP={tingkat:t,jatuh:jt,big:PQ?2048:[1024,512,512][t],std:PQ?2048:[512,256,128][t],pr:(PQ?[1.15,.9,.7]:[1,.85,.7])[t]};
