@@ -22,10 +22,11 @@ if(PQ){const got=[0,0],tot=PQ.u[1]+PQ.o[1],maju=()=>{const q=(got[0]+got[1])/tot
   const unduh=async([u,n],i)=>{for(let k=0;;k++)try{const r=await F(u,k>1?{cache:'reload'}:{});if(!r.ok)throw Error('http '+r.status);let b;
       if(r.body&&r.body.getReader){b=new Uint8Array(n);let o=0;const R=r.body.getReader();for(;;){const{done,value:v}=await R.read();if(done)break;if(o+v.length>n)throw Error('ukuran');b.set(v,o);o+=v.length;got[i]=o;maju();}if(o!==n)throw Error('putus');b=b.buffer;}else{b=await r.arrayBuffer();if(b.byteLength!==n)throw Error('putus');}
       got[i]=n;maju();return b;}catch(e){if(k>=5)throw e;got[i]=0;HP.ulang=(HP.ulang||0)+1;await tid(600*2**k);}};
+  const kem=async b=>{const u=new Uint8Array(b);if(u[0]!==31||u[1]!==139)return b;if(W.DecompressionStream)try{return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}catch(e){}return W.JZinf(u).slice().buffer;};
   const buka=(b,S)=>{const d=new DataView(b),n=d.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),o=8+n,U=new Uint8Array(b);if(d.getUint32(0,true)!==0x314b5053)throw Error('paket');let a=1/0;for(const k in h.i)a=Math.min(a,h.i[k][0]);
     const im=a<1/0?b.slice(o+a):null,w=v=>Array.isArray(v)?v.map(w):v&&typeof v==='object'?(v.$?U.slice(o+v.$[0],o+v.$[0]+v.$[1]):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,w(x)]))):v;
     for(const k in h.i)S.i[k]=[im,h.i[k][0]-a,h.i[k][1],h.i[k][2]];for(const k in h.f)if(k==='lmv')S.lmv=w(h.f[k]);else S.f[k]=()=>w(h.f[k]);};
-  HP.P=(async()=>{const S={f:{},i:{},lmv:null};/* one after the other: they never lie in memory twice */let b=await unduh(PQ.o,1);buka(b,S);b=await unduh(PQ.u,0);buka(b,S);b=null;HP.siap=1;return S;})();
+  HP.P=(async()=>{const S={f:{},i:{},lmv:null};/* one after the other: they never lie in memory twice */let b=await kem(await unduh(PQ.o,1));buka(b,S);b=await kem(await unduh(PQ.u,0));buka(b,S);b=null;HP.siap=1;return S;})();
   HP.P.catch(e=>{HP.gagal=String(e);const g=()=>{const o=document.getElementById('go');if(o)o.textContent='GAGAL MEMUAT';};document.readyState==='loading'?addEventListener('DOMContentLoaded',g):g();});
   const url=e=>URL.createObjectURL(new Blob([new Uint8Array(e[0],e[1],e[2])],{type:e[3]}));HP.url=url;
   HP.pix=u=>HP.P.then(p=>new Promise((ok,no)=>{const e=p.i[u],im=new Image(),q=e?url(e):'assets/'+u;im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height);c.width=c.height=1;if(e)URL.revokeObjectURL(q);ok(d);};im.onerror=no;im.src=q;}));
@@ -57,15 +58,20 @@ HP.three=T=>{if(!T||!T.ImageLoader)return;if(T.KTX2Loader)T.KTX2Loader.prototype
   /* once a picture is on the graphics side the copy here is let go. (A page whose graphics the phone threw away starts again.) */
   if(T.REVISION==='128'){const TL=T.TextureLoader.prototype,l0=TL.load;TL.load=function(u,ok,pr,no){const x=l0.call(this,u,ok,pr,no);if(!/fp2d|cap\d/.test(u))x.onUpdate=()=>{const c=x.image;if(!c||!(c.getContext||c.src)||c.width<200)return;x.onUpdate=null;setTimeout(()=>{Object.defineProperty(x,'needsUpdate',{set(){},configurable:true});if(c.getContext)c.width=c.height=1;else c.removeAttribute('src');},4000);};return x;};
     document.addEventListener('webglcontextlost',()=>{if(HP.tutup)return;off();const go=()=>location.reload();document.hidden?document.addEventListener('visibilitychange',go,{once:true}):setTimeout(go,300);},true);}};
+/* everything that lies with the graphics is written down, so that it can be given back at once: Safari itself would wait until it cleans up */
+const KG=['VertexArray','Framebuffer','Renderbuffer','Texture','Buffer','Program','Shader'];
+const catat=g=>{g.__m={};for(const k of KG){const c=g['create'+k],d=g['delete'+k];if(!c)continue;const S=g.__m[k]=new Set();g['create'+k]=function(...a){const o=c.apply(g,a);if(o)S.add(o);return o;};g['delete'+k]=function(o){S.delete(o);return d.call(g,o);};}};
+HP.buang=g=>{try{g.useProgram(null);if(g.bindVertexArray)g.bindVertexArray(null);g.bindFramebuffer(36160,null);for(let i=0;i<16;i++){g.activeTexture(33984+i);g.bindTexture(3553,null);g.bindTexture(34067,null);}g.bindBuffer(34962,null);g.bindBuffer(34963,null);}catch(e){}
+  for(const k of KG)for(const o of[...(g.__m&&g.__m[k]||[])])try{g['delete'+k](o);}catch(e){}try{g.finish();g.canvas.width=g.canvas.height=1;}catch(e){}};   /* not loseContext: a page with a lost context is never let go by Safari */
 /* nothing drawn by the game itself is larger than this either (three.js r128 makes larger pictures fit) */
-const G=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,o){const g=G.call(this,k,o);if(g&&/^webgl/.test(k)&&!g.__hp){g.__hp=1;(HP.gl=HP.gl||[]).push(g);const q=g.getParameter.bind(g);if(this.id==='view'&&W.THREE&&W.THREE.REVISION==='128')g.getParameter=x=>x===3379?Math.min(1536,q(x)):q(x);}return g;};
+const G=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,o){const g=G.call(this,k,o);if(g&&/^webgl/.test(k)&&!g.__hp){g.__hp=1;(HP.gl=HP.gl||[]).push(g);catat(g);const q=g.getParameter.bind(g);if(this.id==='view'&&W.THREE&&W.THREE.REVISION==='128')g.getParameter=x=>x===3379?Math.min(1536,q(x)):q(x);}return g;};
 /* to another page: this one is emptied first, and the way leads over an empty page (pindah.html), so that two cities never
    lie in memory together. (Safari keeps a page that is left by an ordinary link alive for the back button.) */
-HP.bersih=[];HP.pergi=u=>{if(HP.tutup)return;HP.tutup=1;off();HP.jejak('pindah');const d=document;setTimeout(()=>{W.requestAnimationFrame=()=>0;const h=setTimeout(()=>{},0);for(let i=0;i<=h;i++){clearTimeout(i);clearInterval(i);}
-  for(const f of HP.bersih)try{f();}catch(e){}for(const c of AC)try{if(c.state!=='closed')c.close();}catch(e){}if(sil)try{sil.pause();}catch(e){}
-  for(const g of HP.gl||[])try{const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();g.canvas.width=g.canvas.height=1;}catch(e){}
-  for(const e of d.querySelectorAll('img,video,audio'))e.removeAttribute('src');d.body.textContent='';d.body.style.background='#0b0a08';HP.P=null;
-  const n=new URL(u,location.href);setTimeout(()=>location.replace('pindah.html?ke='+encodeURIComponent(n.pathname.split('/').pop()+n.search)),60);},60);};
+HP.pergi=u=>{if(HP.tutup)return;HP.tutup=1;off();HP.jejak('pindah');const d=document,n=new URL(u,location.href);d.documentElement.style.background='#0b0a08';if(d.body)d.body.style.visibility='hidden';
+  setTimeout(()=>{W.requestAnimationFrame=()=>0;const h=setTimeout(()=>{},0);for(let i=0;i<=h;i++){clearTimeout(i);clearInterval(i);}
+    /* (the sound is not closed by hand: a pending close keeps the page alive as well) */if(sil)try{sil.pause();}catch(e){}for(const e of d.querySelectorAll('img,video,audio'))e.removeAttribute('src');HP.P=null;
+    /* giving back the graphics and going must happen in one breath: with a pause between them Safari holds on to the page */
+    for(const g of HP.gl||[])HP.buang(g);location.replace(W.HPK?'pindah.html?ke='+encodeURIComponent(n.pathname.split('/').pop()+n.search):n.href);},50);};
 /* a sheet as large as the screen costs a phone some twelve megabytes, also when nobody sees it: those at rest are not kept, and the menu is painted in one piece */
 {const e=document.createElement('style');e.id='hpcss';const z=k=>`${k}:not([style*="opacity"]),${k}[style*="opacity: 0;"]`;
  e.textContent=`.mn-bg .bl,.mn-bg .ar:not(.on){display:none!important}.mn-bg,.mn-bg .rm,.mn-bg .ar,.mn-bg .sh,.mn-bg .dk{transform:none!important;transition:none!important;filter:none!important}.mn:not(.leave)::after{content:none!important}.mn-title,.mn-ops,.mn>section,.mn>div{animation:none!important}

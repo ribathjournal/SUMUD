@@ -1,4 +1,4 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SUMUD</title><style>html,body{margin:0;height:100%;background:#0b0a08;color:#e9d6b4;font:600 18px/1.3 system-ui,sans-serif}body{display:grid;place-items:center}</style></head><body><p>Menyiapkan…</p><script>
 /* an empty page between two cities: the phone takes back what the last one used */
-(()=>{const k=new URLSearchParams(location.search).get('ke')||'',u=/^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(k)?k:'index.html';let n=0;const t=setInterval(()=>{for(let i=0;i<8;i++)new Uint8Array(4<<20);if(++n>6){clearInterval(t);location.replace(u);}},150);})();
+(()=>{const k=new URLSearchParams(location.search).get('ke')||'',u=/^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(k)?k:'index.html';let n=0;const t=setInterval(()=>{for(let i=0;i<8;i++)new ArrayBuffer(16<<20);if(++n>4){clearInterval(t);setTimeout(()=>location.replace(u),150);}},200);})();
 </script></body></html>
