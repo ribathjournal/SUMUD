@@ -13,7 +13,7 @@ const B={},META={};let C=null,ac=null,N=1;
 const raw=s=>{const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u.buffer;};
 const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
 const dec=(buf,rate)=>new Promise((ok,no)=>{let c;try{c=new OAC(1,1,rate);}catch(e){c=new OAC(1,1,44100);}const p=c.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no);});
-const HI=touch?32000:44100,LO=touch?22050:32000;
+const HI=touch?24000:44100,LO=touch?16000:32000;
 const got={};
 async function pack(file,rate){if(got[file])return got[file];return got[file]=(async()=>{
   const r=await fetch(BASE+file+'.json',{priority:'low'});if(!r.ok)throw new Error(file+' '+r.status);const j=await r.json();Object.assign(META,j.meta||{});
@@ -21,7 +21,7 @@ async function pack(file,rate){if(got[file])return got[file];return got[file]=(a
   A.on=!!B.shot;return true;})().catch(e=>{got[file]=null;A.err=String(e);return false;});}
 let SURF=null;
 A.load=async()=>{fetch(BASE+'surf.json').then(r=>r.json()).then(j=>{const u=new Uint8Array(raw(j[N]||j[1]));SURF=u;}).catch(nop);
-  await pack('sfx',HI);await pack('loops',LO);await skor();if(SK){await pack('stemk',LO);for(const n of ['waspada','sunyi','tempur','menang','kalah','genting'])await trk(n);}else await pack('stems',LO);A.all=true;};
+  await pack('sfx',HI);await pack('loops',LO);await skor();if(SK){await pack('stemk',LO);for(const n of touch?['waspada']:['waspada','sunyi','tempur','menang','kalah','genting'])await trk(n);}else await pack('stems',LO);A.all=true;};
 
 /* ---------- the desk ---------- */
 const MLV=.6;   // the score sits under the fight, not on top of it
@@ -140,7 +140,7 @@ let stems=null,t0=0,thm=null,want=0,wantT=0,lvT=0,calmT=0,force=null;
    name -> f file, a and b the loop, bar its length, g gain. Without that file the older layers above play */
 let SK=null,cur=null;const TRK={},LV=['sunyi','waspada','tempur','genting'],LG=[.62,.80,1,1.04];
 async function skor(){if(SK===null)SK=await fetch(BASE+'skor/index.json').then(r=>r.ok?r.json():false).catch(()=>false);return SK;}
-async function trk(n){if(TRK[n]||!SK||!SK[n])return TRK[n]||null;if(trk[n])return trk[n];return trk[n]=(async()=>{try{const r=await fetch(BASE+'skor/'+SK[n].f,{priority:'low'});if(!r.ok)throw 0;TRK[n]=Object.assign({at:0,b_:await dec(await r.arrayBuffer(),LO)},SK[n]);}catch(e){}trk[n]=null;return TRK[n]||null;})();}
+async function trk(n){if(TRK[n]||!SK||!SK[n])return TRK[n]||null;if(trk[n])return trk[n];return trk[n]=(async()=>{try{const r=await fetch(BASE+'skor/'+SK[n].f,{priority:'low'});if(!r.ok)throw 0;TRK[n]=Object.assign({at:0,b_:await dec(await r.arrayBuffer(),LO)},SK[n]);}catch(e){}trk[n]=null;/* hp: two pieces of music at a time */if(touch)for(const k in TRK)if(k!==n&&(!cur||cur.n!==k))delete TRK[k];return TRK[n]||null;})();}
 function putarT(n,g,t,f,off){const T=TRK[n],s=ac.createBufferSource(),v=ac.createGain();s.buffer=T.b_;if(!T.once){s.loop=true;s.loopStart=T.a;s.loopEnd=T.b;}v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g*(T.g||1),t+f);s.connect(v);v.connect(MD);s.start(t,off===undefined?T.at:off);return {n,s,v,t0:t,off:off===undefined?T.at:off,T,g};}
 const reda=(q,t,f)=>{const v=q.v.gain;v.cancelScheduledValues(t);v.setTargetAtTime(0,t,f);q.s.stop(t+f*7);};
 /* two pieces for each state of the fight, in turn: coming back to a state after a while brings the other one, and a piece that has
