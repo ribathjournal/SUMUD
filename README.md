@@ -7,7 +7,7 @@
 ## Yang dibutuhkan
 
 - Laptop atau komputer dengan Chrome, Edge, atau Safari terbaru untuk grafis penuh (WebGPU). Browser lain dan HP memakai versi yang lebih ringan.
-- Sekali buka mengunduh sekitar 70 MB. Sesudah itu sebagian besar tersimpan di browser.
+- Sekali buka mengunduh sekitar 70 MB di laptop dan 20 MB di HP. Sesudah itu sebagian besar tersimpan di browser.
 
 ## Tombol
 

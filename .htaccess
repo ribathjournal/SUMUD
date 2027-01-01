@@ -4,6 +4,7 @@ AddType application/wasm .wasm
 AddType application/json .json
 AddType application/manifest+json .webmanifest
 AddType image/webp .webp
+AddType application/octet-stream .bin
 AddType font/woff2 .woff2
 AddType video/mp4 .mp4
 AddType audio/mpeg .mp3
@@ -14,7 +15,7 @@ AddOutputFilterByType DEFLATE text/html text/css application/javascript text/jav
 </IfModule>
 </IfModule>
 <IfModule mod_headers.c>
-<FilesMatch "\.(json|webp|jpg|png|mp3|mp4|wasm|woff2|js|css)$">
+<FilesMatch "\.(json|bin|webp|jpg|png|mp3|mp4|wasm|woff2|js|css)$">
 Header set Cache-Control "public, max-age=86400"
 </FilesMatch>
 <FilesMatch "\.html$">
