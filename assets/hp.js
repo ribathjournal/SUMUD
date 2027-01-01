@@ -9,6 +9,7 @@ const on=()=>SS('sumud_hpr','1'),off=()=>SS('sumud_hpr',null);on();addEventListe
 const m=location.search.match(/[?&]hpt=(\d)/);if(m)jt=+m[1];const t=m||W.HPP?Math.min(2,jt):2;if(!LS('sumud_gfx')||t)SS('sumud_gfx','ringan');
 const PQ=W.HPP||null,HP=W.HP={tingkat:t,jatuh:jt,big:PQ?2048:[1024,512,512][t],std:PQ?2048:[512,256,128][t],pr:(PQ?[1.15,.9,.7]:[1,.85,.7])[t]};
 const BIG=/(lm_|_lm|walldec|marks|groundmap|figv\/|sol_|ov_)/;
+/* (the bundles of the scenes, paket_*, must not queue: the files that wait for them already hold the places) */
 /* big files one after another: the text of a file, what it opens to and the model made of it lie in memory together */
 /* the phone's own copies of pictures and models (made by hp/paket.py); only in the web package */
 const KC=new Set(W.HPK||[]),ke=u=>KC.size?u.replace(/assets\/([^?#]+)/,(a,k)=>KC.has(k)?'assets/hp/'+k:a):u;
@@ -35,7 +36,7 @@ if(PQ){const got=[0,0],tot=PQ.u[1]+PQ.o[1],maju=()=>{const q=(got[0]+got[1])/tot
   HP.lepas=()=>HP.P.then(p=>{p.f={};p.lmv=null;});}
 let n=0;const next=()=>{while(n<N&&Q.length){n++;Q.shift()();}};
 W.fetch=(u,o)=>{const s=typeof u==='string'?u:u&&u.url||'',k=HP.P&&/\.json(\?|$)/.test(s)?kd(s):'';if(k)return HP.P.then(p=>p.f[k]?{ok:true,status:200,json:async()=>p.f[k]()}:biasa(u,o));return biasa(u,o);};
-const biasa=(u,o)=>{const s=typeof u==='string'?u:u&&u.url||'';if(typeof u==='string')u=ke(u);if(!/\.json(\?|$)/.test(s)||/(index|layout|ring|nav|surf)\.json/.test(s))return F(u,o);
+const biasa=(u,o)=>{const s=typeof u==='string'?u:u&&u.url||'';if(typeof u==='string')u=ke(u);if(!/\.json(\?|$)/.test(s)||/(index|layout|ring|nav|surf|paket_\w+)\.json/.test(s))return F(u,o);
   return new Promise((ok,no)=>{Q.push(()=>{let d=false;const done=()=>{if(!d){d=true;setTimeout(()=>{n--;next();},0);}};
     F(u,o).then(r=>{const j=r.json.bind(r),x=r.text.bind(r);r.json=()=>j().finally(done);r.text=()=>x().finally(done);setTimeout(done,6000);ok(r);},e=>{done();no(e);});});next();});};
 /* pictures inside models and those of the scenes */
