@@ -6,7 +6,7 @@ const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=
 // a page that is left says so; one that was shut down by the phone does not
 let jt=+(LS('sumud_hpn2')||0),lalu='';if(LS('sumud_hpr')&&LS('sumud_hpv')==='2'){SS('sumud_hpn2',jt=Math.min(3,jt+1));lalu=LS('sumud_hpj')||'awal';}SS('sumud_hpv','2');
 const on=()=>SS('sumud_hpr','1'),off=()=>SS('sumud_hpr',null);on();addEventListener('pagehide',off);addEventListener('pageshow',on);document.addEventListener('visibilitychange',()=>document.hidden?off():on());
-const m=location.search.match(/[?&]hpt=(\d)/);if(m)jt=+m[1];const t=Math.min(2,jt);if(!LS('sumud_gfx')||t)SS('sumud_gfx','ringan');
+const m=location.search.match(/[?&]hpt=(\d)/);if(m)jt=+m[1];const t=m?Math.min(2,jt):2;if(!LS('sumud_gfx')||t)SS('sumud_gfx','ringan');
 const HP=W.HP={tingkat:t,jatuh:jt,big:[1024,512,512][t],std:[512,256,128][t],pr:[1,.85,.7][t]};
 const BIG=/(lm_|_lm|walldec|marks|groundmap|figv\/|sol_|ov_)/;
 /* big files one after another: the text of a file, what it opens to and the model made of it lie in memory together */
