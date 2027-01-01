@@ -24,7 +24,7 @@ CS={1:['mati','awal','k6'],2:['tim','a40','cepat'],3:['mati','a60','k12'],4:['ma
 chT=(k,i)=>k==='cepat'?`Selesai sebelum ${MIN[i]} menit`:CH[k][0],
 chN=i=>((PROG[i]||{}).ch||[]).length,
 chal=(i,now)=>(CS[i]||[]).map(k=>{const d=((PROG[i]||{}).ch||[]).includes(k),j=now&&now.includes(k);return `<li class="${d?'ok':''}${j?' new':''}">${chT(k,i)}${j?'<small>baru tercapai</small>':''}</li>`;}).join('');
-const base=(D.currentScript&&D.currentScript.src||'').replace(/menu\.js.*$/,'')||'assets/ui/';
+const base=(D.currentScript&&D.currentScript.src||'').replace(/menu\.js.*$/,'')||'assets/ui/';const bk_=window.HP&&window.HPK?base.replace(/ui\/$/,'hp/ui/'):base;
 const num=n=>Math.round(n).toLocaleString('id-ID'),clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),cl=(v,a,b)=>v<a?a:v>b?b:v;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(hover:none)').matches;
 const ses={get(k){try{return sessionStorage.getItem(k);}catch(e){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}};
@@ -62,7 +62,7 @@ const need=n=>150*n*(n-1),lvOf=x=>{let n=1;while(n<LVN.length&&x>=need(n+1))n++;
 /* ---------- build ---------- */
 const mn=el('div','mn');mn.id='mn';
 const bg=el('div','mn-bg',`<div class="rm"><i class="st"></i></div><i class="ar"></i><i class="ar"></i><i class="bl"></i><i class="sh"></i><i class="dk"></i>`);
-const rm=bg.children[0],arts=[bg.children[1],bg.children[2]];rm.firstChild.style.backgroundImage=`url(${base}lobi.webp)`;bg.children[3].style.backgroundImage=`url(${base}lobi_b.webp)`;mn.append(bg);
+const rm=bg.children[0],arts=[bg.children[1],bg.children[2]];rm.firstChild.style.backgroundImage=`url(${bk_}lobi.webp)`;bg.children[3].style.backgroundImage=`url(${base}lobi_b.webp)`;mn.append(bg);
 let vid=null;if(!touch&&!reduce){vid=el('video');vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';vid.setAttribute('aria-hidden','true');vid.src=base+'lobi.mp4';vid.addEventListener('playing',()=>bg.classList.add('vid'),{once:true});rm.append(vid);}
 const roll=on=>{if(!vid)return;if(on){const p=vid.play();if(p&&p.catch)p.catch(()=>{});}else vid.pause();};
 const TABS=[['ops','Operasi'],['map','Peta'],['sq','Regu'],['jj','Intel'],['set','Pengaturan']];
@@ -89,7 +89,7 @@ function ways(){const dis=go.disabled,bad=dis&&/GAGAL/i.test(go.textContent),p=d
 new MutationObserver(()=>ways()).observe(go,{attributes:true,childList:true,characterData:true,subtree:true});if(pg)new MutationObserver(()=>ways()).observe(pg,{attributes:true});
 
 // what an operation (or a way home) is about
-const PIC={op:i=>`url(${base}s${i}.webp)`,hm:i=>`url(${base}h${i}.webp)`};
+const PIC={op:i=>`url(${bk_}s${i}.webp)`,hm:i=>`url(${bk_}h${i}.webp)`};
 function desk(alt){const d=el('div','mn-dt','<div class="in"></div>'),b=cta('go'),a=el('div','mn-alt',alt||'');d.append(b,a);d.set=(q,quiet)=>{const I=d.firstChild,op=q.k==='op',s=op?STG[q.i-1]:HOME[q.i-1],p=op?PROG[q.i]:null;b.q=q;
     I.innerHTML=op?`<p class="wh"><i class="rg">${mark(q.i,1)}<u>${q.i}</u></i>${s[1]}</p><h2 class="${s[0].length>12?'ln':''}">${s[0]}</h2><p class="nm">${s[2]}</p><p class="wy">${s[3]}. ${s[4]}.</p>${p&&(p.best||p.done||p.at)?`<div class="rc">${p.best?`<div><b>${num(p.best)}</b>skor terbaik</div>`:''}${p.rank?`<div><b>${p.rank}</b>peringkat</div>`:''}${CS[q.i]&&p.done?`<div><b>${chN(q.i)}/3</b>tantangan</div>`:!p.done&&p.at?`<div><b>${p.at}</b>${q.i>5?'babak':'tugas'} terjauh</div>`:''}</div>`:''}`
       :`<p class="wh">Setelah ${STG[HA[q.i-1]-1][0]}</p><h2 class="ln">${s[0]}</h2><p class="nm">${s[1]}</p><p class="wy">${s[2]}.</p>`;
