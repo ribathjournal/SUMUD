@@ -33,6 +33,17 @@ HP.three=T=>{if(!T||!T.ImageLoader)return;if(T.KTX2Loader)T.KTX2Loader.prototype
     document.addEventListener('webglcontextlost',()=>{off();const go=()=>location.reload();document.hidden?document.addEventListener('visibilitychange',go,{once:true}):setTimeout(go,300);},true);}};
 /* nothing drawn by the game itself is larger than this either (three.js r128 makes larger pictures fit) */
 const G=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,o){const g=G.call(this,k,o);if(g&&/^webgl/.test(k)&&!g.__hp){g.__hp=1;const q=g.getParameter.bind(g);if(this.id==='view'&&W.THREE&&W.THREE.REVISION==='128')g.getParameter=x=>x===3379?Math.min(1536,q(x)):q(x);}return g;};
+/* sound on an iPhone: it may only begin in the end of a touch (not in its beginning), it may fall silent again after a call
+   or another app, and the ring switch mutes it unless the page says that it plays media */
+const AC=[];for(const k of['AudioContext','webkitAudioContext']){const O=W[k];if(O)W[k]=new Proxy(O,{construct(c,a,n){const x=Reflect.construct(c,a,c);AC.push(x);return x;}});}
+let ses=false;try{if(navigator.audioSession){navigator.audioSession.type='playback';ses=true;}}catch(e){}
+let sil=null;const bunyi=()=>{if(W.AUD&&W.AUD.paused)return;
+  if(!ses&&!sil&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)){const n=4000,b=new DataView(new ArrayBuffer(44+n)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);w(36,'data');b.setUint32(40,n,true);for(let i=0;i<n;i++)b.setUint8(44+i,128);
+    sil=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));sil.loop=true;sil.setAttribute('playsinline','');}
+  if(sil&&sil.paused){const p=sil.play();if(p&&p.catch)p.catch(()=>{});}
+  for(const c of AC)if(c.state!=='running'&&c.state!=='closed'){try{const p=c.resume();if(p&&p.catch)p.catch(()=>{});const q=c.createBufferSource();q.buffer=c.createBuffer(1,1,c.sampleRate);q.connect(c.destination);q.start(0);}catch(e){}}};
+for(const e of['touchend','pointerup','click'])addEventListener(e,bunyi,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(sil&&document.hidden)sil.pause();});HP.ac=AC;
 /* how far did it get? If the phone closes the page, the title says where that was, so it can be passed on */
 HP.jejak=k=>{HP.j=k;SS('sumud_hpj',k);};HP.jejak('membuka halaman');let nf=0;const f9=W.fetch;W.fetch=(u,o)=>{nf++;return f9(u,o);};
 let t0=0;const iv=setInterval(()=>{const g=document.getElementById('go'),s=document.getElementById('start');if(!g||!s)return;
