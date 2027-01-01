@@ -6,15 +6,36 @@ const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=
 // a page that is left says so; one that was shut down by the phone does not
 let jt=+(LS('sumud_hpn2')||0),lalu='';if(LS('sumud_hpr')&&LS('sumud_hpv')==='2'){SS('sumud_hpn2',jt=Math.min(3,jt+1));lalu=LS('sumud_hpj')||'awal';}SS('sumud_hpv','2');
 const on=()=>SS('sumud_hpr','1'),off=()=>SS('sumud_hpr',null);on();addEventListener('pagehide',off);addEventListener('pageshow',on);document.addEventListener('visibilitychange',()=>document.hidden?off():on());
-const m=location.search.match(/[?&]hpt=(\d)/);if(m)jt=+m[1];const t=m?Math.min(2,jt):2;if(!LS('sumud_gfx')||t)SS('sumud_gfx','ringan');
-const HP=W.HP={tingkat:t,jatuh:jt,big:[1024,512,512][t],std:[512,256,128][t],pr:[1,.85,.7][t]};
+const m=location.search.match(/[?&]hpt=(\d)/);if(m)jt=+m[1];const t=m||W.HPP?Math.min(2,jt):2;if(!LS('sumud_gfx')||t)SS('sumud_gfx','ringan');
+const PQ=W.HPP||null,HP=W.HP={tingkat:t,jatuh:jt,big:PQ?2048:[1024,512,512][t],std:PQ?2048:[512,256,128][t],pr:(PQ?[1.15,.9,.7]:[1,.85,.7])[t]};
 const BIG=/(lm_|_lm|walldec|marks|groundmap|figv\/|sol_|ov_)/;
 /* big files one after another: the text of a file, what it opens to and the model made of it lie in memory together */
 /* the phone's own copies of pictures and models (made by hp/paket.py); only in the web package */
 const KC=new Set(W.HPK||[]),ke=u=>KC.size?u.replace(/assets\/([^?#]+)/,(a,k)=>KC.has(k)?'assets/hp/'+k:a):u;
 if(KC.size){const D=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{...D,set(v){D.set.call(this,ke(String(v)));}});}
-const F=W.fetch.bind(W),N=t?1:2,Q=[];let n=0;const next=()=>{while(n<N&&Q.length){n++;Q.shift()();}};
-W.fetch=(u,o)=>{const s=typeof u==='string'?u:u&&u.url||'';if(typeof u==='string')u=ke(u);if(!/\.json(\?|$)/.test(s)||/(index|layout|ring|nav|surf)\.json/.test(s))return F(u,o);
+const F=W.fetch.bind(W),N=t?1:2,Q=[];
+/* ---- the city in one file for all operations and a small one for each (made by hp/pak): no text that has to be opened
+   first, no hundred and sixty requests, and it is let go as soon as the city stands ---- */
+const kd=u=>{const m=/(?:^|\/)assets\/([^?#]+)/.exec(String(u));return m&&!/^(aud|vo|ui|home|hp|lib|m|v2)\//.test(m[1])?m[1]:'';};
+if(PQ){const got=[0,0],tot=PQ.u[1]+PQ.o[1],maju=()=>{const q=(got[0]+got[1])/tot,e=document.getElementById('pg');if(e&&!HP.siap)e.style.width=Math.min(80,q*80).toFixed(0)+'%';HP.maju=q;},tid=ms=>new Promise(k=>setTimeout(k,ms));
+  const unduh=async([u,n],i)=>{for(let k=0;;k++)try{const r=await F(u,k>1?{cache:'reload'}:{});if(!r.ok)throw Error('http '+r.status);let b;
+      if(r.body&&r.body.getReader){b=new Uint8Array(n);let o=0;const R=r.body.getReader();for(;;){const{done,value:v}=await R.read();if(done)break;if(o+v.length>n)throw Error('ukuran');b.set(v,o);o+=v.length;got[i]=o;maju();}if(o!==n)throw Error('putus');b=b.buffer;}else{b=await r.arrayBuffer();if(b.byteLength!==n)throw Error('putus');}
+      got[i]=n;maju();return b;}catch(e){if(k>=5)throw e;got[i]=0;HP.ulang=(HP.ulang||0)+1;await tid(600*2**k);}};
+  const buka=(b,S)=>{const d=new DataView(b),n=d.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),o=8+n,U=new Uint8Array(b);if(d.getUint32(0,true)!==0x314b5053)throw Error('paket');let a=1/0;for(const k in h.i)a=Math.min(a,h.i[k][0]);
+    const im=a<1/0?b.slice(o+a):null,w=v=>Array.isArray(v)?v.map(w):v&&typeof v==='object'?(v.$?U.slice(o+v.$[0],o+v.$[0]+v.$[1]):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,w(x)]))):v;
+    for(const k in h.i)S.i[k]=[im,h.i[k][0]-a,h.i[k][1],h.i[k][2]];for(const k in h.f)if(k==='lmv')S.lmv=w(h.f[k]);else S.f[k]=()=>w(h.f[k]);};
+  HP.P=(async()=>{const S={f:{},i:{},lmv:null};/* one after the other: they never lie in memory twice */let b=await unduh(PQ.o,1);buka(b,S);b=await unduh(PQ.u,0);buka(b,S);b=null;HP.siap=1;return S;})();
+  HP.P.catch(e=>{HP.gagal=String(e);const g=()=>{const o=document.getElementById('go');if(o)o.textContent='GAGAL MEMUAT';};document.readyState==='loading'?addEventListener('DOMContentLoaded',g):g();});
+  const url=e=>URL.createObjectURL(new Blob([new Uint8Array(e[0],e[1],e[2])],{type:e[3]}));HP.url=url;
+  HP.pix=u=>HP.P.then(p=>new Promise((ok,no)=>{const e=p.i[u],im=new Image(),q=e?url(e):'assets/'+u;im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height);c.width=c.height=1;if(e)URL.revokeObjectURL(q);ok(d);};im.onerror=no;im.src=q;}));
+  /* a model as it comes from the pack: a plain material, and its picture is let go once the graphics have it */
+  HP.model=(n,g)=>{const T=W.THREE;g.scene.traverse(m=>{if(!m.isMesh)return;const o=m.material,t=o.map;m.material=new T.MeshLambertMaterial({map:t,color:o.color,skinning:!!m.isSkinnedMesh,side:o.side});m.material.name=o.name;
+    if(t&&/^(b_|car$|rubble$)/.test(n))t.onUpdate=()=>{t.onUpdate=null;setTimeout(()=>{Object.defineProperty(t,'needsUpdate',{set(){},configurable:true});const i=t.image;if(i&&i.close)i.close();},6000);};});};
+  /* the city stands: the texts of the pack are no longer needed (pictures of clothes and smoke still are) */
+  HP.lepas=()=>HP.P.then(p=>{p.f={};p.lmv=null;});}
+let n=0;const next=()=>{while(n<N&&Q.length){n++;Q.shift()();}};
+W.fetch=(u,o)=>{const s=typeof u==='string'?u:u&&u.url||'',k=HP.P&&/\.json(\?|$)/.test(s)?kd(s):'';if(k)return HP.P.then(p=>p.f[k]?{ok:true,status:200,json:async()=>p.f[k]()}:biasa(u,o));return biasa(u,o);};
+const biasa=(u,o)=>{const s=typeof u==='string'?u:u&&u.url||'';if(typeof u==='string')u=ke(u);if(!/\.json(\?|$)/.test(s)||/(index|layout|ring|nav|surf)\.json/.test(s))return F(u,o);
   return new Promise((ok,no)=>{Q.push(()=>{let d=false;const done=()=>{if(!d){d=true;setTimeout(()=>{n--;next();},0);}};
     F(u,o).then(r=>{const j=r.json.bind(r),x=r.text.bind(r);r.json=()=>j().finally(done);r.text=()=>x().finally(done);setTimeout(done,6000);ok(r);},e=>{done();no(e);});});next();});};
 /* pictures inside models and those of the scenes */
@@ -24,15 +45,31 @@ if(C)W.createImageBitmap=async(...a)=>{const b=await C(...a);if(a.length>2||!(a[
 /* pictures the game loads by name: two at a time, drawn small, the large one let go */
 const P=[];let p=0;const pn=()=>{while(p<2&&P.length){p++;P.shift()();}};
 HP.three=T=>{if(!T||!T.ImageLoader)return;if(T.KTX2Loader)T.KTX2Loader.prototype.workerLimit=1;const L=T.ImageLoader.prototype;
-  L.load=function(u,ok,_,no){u=(this.path||'')+u;u=ke(this.manager.resolveURL(u));const im=new Image(),M=this.manager,sm=/\/px\//.test(u)?t?512:768:BIG.test(u)?HP.big:HP.std;M.itemStart(u);
+  const l9=L.load;
+  L.load=function(u,ok,_,no){u=(this.path||'')+u;const ky=HP.P&&kd(u);u=ke(this.manager.resolveURL(u));const im=new Image(),M=this.manager;
+    if(ky){M.itemStart(u);HP.P.then(p=>{const e=p.i[ky],q=e?HP.url(e):u;P.push(()=>{const sl=()=>{p_();if(e)URL.revokeObjectURL(q);};im.onload=()=>{im.onload=im.onerror=null;sl();if(ok)ok(im);M.itemEnd(u);};im.onerror=x=>{im.onload=im.onerror=null;sl();if(no)no(x);M.itemError(u);M.itemEnd(u);};im.src=q;if(!e)(HP.luar=HP.luar||[]).push(ky);});pn();},no);return im;}
+    return biasaP.call(this,u,ok,no,im,M);};
+  const p_=()=>{p--;pn();},biasaP=function(u,ok,no,im,M){const sm=/\/px\//.test(u)?t?512:768:BIG.test(u)?HP.big:HP.std;M.itemStart(u);
     P.push(()=>{const sl=()=>{p--;pn();};if(this.crossOrigin!==undefined&&u.slice(0,5)!=='data:')im.crossOrigin=this.crossOrigin;
       im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,sm/Math.max(w,h));if(k===1||/groundmap|sky\d/.test(u)&&!t){im.onload=null;sl();if(ok)ok(im);M.itemEnd(u);return;}const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.onload=null;im.removeAttribute('src');sl();if(ok)ok(c);M.itemEnd(u);};
       im.onerror=e=>{sl();if(no)no(e);M.itemError(u);M.itemEnd(u);};im.src=u;});pn();return im;};
   /* once a picture is on the graphics side the copy here is let go. (A page whose graphics the phone threw away starts again.) */
   if(T.REVISION==='128'){const TL=T.TextureLoader.prototype,l0=TL.load;TL.load=function(u,ok,pr,no){const x=l0.call(this,u,ok,pr,no);if(!/fp2d|cap\d/.test(u))x.onUpdate=()=>{const c=x.image;if(!c||!(c.getContext||c.src)||c.width<200)return;x.onUpdate=null;setTimeout(()=>{Object.defineProperty(x,'needsUpdate',{set(){},configurable:true});if(c.getContext)c.width=c.height=1;else c.removeAttribute('src');},4000);};return x;};
-    document.addEventListener('webglcontextlost',()=>{off();const go=()=>location.reload();document.hidden?document.addEventListener('visibilitychange',go,{once:true}):setTimeout(go,300);},true);}};
+    document.addEventListener('webglcontextlost',()=>{if(HP.tutup)return;off();const go=()=>location.reload();document.hidden?document.addEventListener('visibilitychange',go,{once:true}):setTimeout(go,300);},true);}};
 /* nothing drawn by the game itself is larger than this either (three.js r128 makes larger pictures fit) */
-const G=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,o){const g=G.call(this,k,o);if(g&&/^webgl/.test(k)&&!g.__hp){g.__hp=1;const q=g.getParameter.bind(g);if(this.id==='view'&&W.THREE&&W.THREE.REVISION==='128')g.getParameter=x=>x===3379?Math.min(1536,q(x)):q(x);}return g;};
+const G=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,o){const g=G.call(this,k,o);if(g&&/^webgl/.test(k)&&!g.__hp){g.__hp=1;(HP.gl=HP.gl||[]).push(g);const q=g.getParameter.bind(g);if(this.id==='view'&&W.THREE&&W.THREE.REVISION==='128')g.getParameter=x=>x===3379?Math.min(1536,q(x)):q(x);}return g;};
+/* to another page: this one is emptied first, and the way leads over an empty page (pindah.html), so that two cities never
+   lie in memory together. (Safari keeps a page that is left by an ordinary link alive for the back button.) */
+HP.bersih=[];HP.pergi=u=>{if(HP.tutup)return;HP.tutup=1;off();HP.jejak('pindah');const d=document;setTimeout(()=>{W.requestAnimationFrame=()=>0;const h=setTimeout(()=>{},0);for(let i=0;i<=h;i++){clearTimeout(i);clearInterval(i);}
+  for(const f of HP.bersih)try{f();}catch(e){}for(const c of AC)try{if(c.state!=='closed')c.close();}catch(e){}if(sil)try{sil.pause();}catch(e){}
+  for(const g of HP.gl||[])try{const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();g.canvas.width=g.canvas.height=1;}catch(e){}
+  for(const e of d.querySelectorAll('img,video,audio'))e.removeAttribute('src');d.body.textContent='';d.body.style.background='#0b0a08';HP.P=null;
+  const n=new URL(u,location.href);setTimeout(()=>location.replace('pindah.html?ke='+encodeURIComponent(n.pathname.split('/').pop()+n.search)),60);},60);};
+/* a sheet as large as the screen costs a phone some twelve megabytes, also when nobody sees it: those at rest are not kept, and the menu is painted in one piece */
+{const e=document.createElement('style');e.id='hpcss';const z=k=>`${k}:not([style*="opacity"]),${k}[style*="opacity: 0;"]`;
+ e.textContent=`.mn-bg .bl,.mn-bg .ar:not(.on){display:none!important}.mn-bg,.mn-bg .rm,.mn-bg .ar,.mn-bg .sh,.mn-bg .dk{transform:none!important;transition:none!important;filter:none!important}.mn:not(.leave)::after{content:none!important}.mn-title,.mn-ops,.mn>section,.mn>div{animation:none!important}
+${z('#supv')},${z('#blink')},${z('#hurt')}{visibility:hidden!important}${z('#fade')}{visibility:hidden!important;transition:opacity .8s,visibility 0s linear .8s!important}`;
+ document.head.append(e);}
 /* sound on an iPhone: it may only begin in the end of a touch (not in its beginning), it may fall silent again after a call
    or another app, and the ring switch mutes it unless the page says that it plays media */
 const AC=[];for(const k of['AudioContext','webkitAudioContext']){const O=W[k];if(O)W[k]=new Proxy(O,{construct(c,a,n){const x=Reflect.construct(c,a,c);AC.push(x);return x;}});}

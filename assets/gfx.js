@@ -1018,10 +1018,10 @@ SFX.sunAt=(x,z)=>{const L=ref.LMS();const u=Math.max(0,Math.min(379,Math.round(x
 SFX.init=function(r){ref=r;SFX.ref=r;R=r.renderer;SFX.ready=true;const q=/[?&#]fx=0/.test(location.href)?0:(r.isTouch?1:2);SFX.q=q;if(!q)return;
   maxA=R.capabilities.getMaxAnisotropy();const gl2=R.capabilities.isWebGL2;
   // sun shadows
-  lmTex=lsTex(r.LMS());R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=true;
-  const sun=r.sun,S=q>1?34:24,sc=sun.shadow.camera;sun.castShadow=true;sc.left=-S;sc.right=S;sc.top=S;sc.bottom=-S;sc.near=2;sc.far=240;sc.updateProjectionMatrix();
+  lmTex=lsTex(r.LMS());/* hp */R.shadowMap.enabled=!window.HP;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=true;
+  const sun=r.sun,S=q>1?34:24,sc=sun.shadow.camera;sun.castShadow=!window.HP;sc.left=-S;sc.right=S;sc.top=S;sc.bottom=-S;sc.near=2;sc.far=240;sc.updateProjectionMatrix();
   sun.shadow.mapSize.set(q>1?2048:1024,q>1?2048:1024);sun.shadow.bias=-.0008;sun.shadow.normalBias=.04;if(!sun.target.parent)r.scene.add(sun.target);
-  buildCatcher();SFX.shadows=true;
+  if(!window.HP){buildCatcher();SFX.shadows=true;}
   makeDust();
   // post: msaa scene buffer → (viewmodel) → bloom → grade to screen
   const pr=R.getPixelRatio(),w=innerWidth,h=innerHeight,par={format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:true,stencilBuffer:true};
@@ -1045,9 +1045,9 @@ function off(){SFX.level='off';SFX.on=false;SFX.shadows=false;R.shadowMap.enable
 SFX.render=function(vmOn){const r=ref;if(!SFX.on){r.renderer.render(r.scene,r.cam);if(vmOn){R.autoClear=false;R.clearDepth();R.render(r.vmScene,r.vmCam);R.autoClear=true;}return;}
   const now=performance.now(),dt=Math.min(.05,(now-t0)/1000);t0=now;
   if(cat&&!cat.visible)cat.build();
-  casterT-=dt;if(casterT<=0){casterT=.5;casterSweep();}
+  if(!window.HP){casterT-=dt;if(casterT<=0){casterT=.5;casterSweep();}}
   if(anisoN<6){anisoT-=dt;if(anisoT<=0){anisoT=2.5;anisoN++;anisoSweep();}}
-  perf(dt);if(!SFX.on){SFX.render(vmOn);return;}followSun();stepDust(dt);
+  perf(dt);if(!SFX.on){SFX.render(vmOn);return;}if(!window.HP)followSun();stepDust(dt);
   const cam=r.cam,u=grade.uniforms;u.uTime.value=now/1000;u.uHz.value=.5-Math.tan(cam.rotation.x)/(2*Math.tan(cam.fov*Math.PI/360));u.uDust.value=r.dust?r.dust():1;
   vp.enabled=!!vmOn;sunRays();comp.render(dt);};
 })();
