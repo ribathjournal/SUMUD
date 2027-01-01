@@ -79,13 +79,14 @@ S.title.innerHTML=`<div class="ar" lang="ar" dir="rtl">صمود</div><h1>SUMUD</
 const CTA=[];function cta(act){const b=el('button','mn-cta','<span class="a"><i style="font-style:normal"></i><em></em></span><span class="b" aria-hidden="true"><i style="font-style:normal"></i><em></em></span>');b.type='button';if(act)b.dataset.act=act;CTA.push(b);return b;}
 const say=(b,l,r)=>{for(const s of [b.children[0],b.children[1]]){if(s.children[0].textContent!==l)s.children[0].textContent=l;if(s.children[1].innerHTML!==r)s.children[1].innerHTML=r;}};
 const go=$('go');go.className='go';mn.append(go);
-const pg=$('pg'),ST=window.STORY&&!STORY.off?STORY:null;let was=null;
+const pg=$('pg'),ST=window.STORY&&!STORY.off?STORY:null;let was=null,nanti=false;/* nanti: a phone pressed Berangkat while the city was still loading */
 function ways(){const dis=go.disabled,bad=dis&&/GAGAL/i.test(go.textContent),p=dis?cl(parseFloat(pg&&pg.style.width)||0,0,99):100,k=touch?'':'<kbd>Enter</kbd>';
   for(const b of CTA){const q=b.q||{k:'op',i:N},mine=q.k==='op'&&q.i===N;b.classList.toggle('bad',mine&&bad);b.style.setProperty('--p',mine&&!bad?p+'%':'100%');
-    if(mine)say(b,bad?'Gagal memuat':dis?'Memuat kota':'Berangkat',bad?'Muat ulang':dis?Math.round(p)+'%':k);else say(b,q.k==='op'?'Ke '+STG[q.i-1][0]:'Putar adegan',k);
+    if(mine)say(b,bad?'Gagal memuat':dis?(nanti?'Sebentar lagi':'Memuat kota'):'Berangkat',bad?'Muat ulang':dis?Math.round(p)+'%':k);else say(b,q.k==='op'?'Ke '+STG[q.i-1][0]:'Putar adegan',k);
     if(was===true&&!dis&&mine)b.classList.add('rdy');}
   if(was===true&&!dis&&!start.hidden&&!MENU.playing)snd('siap');was=dis;if(ST)ST.load(dis?(bad?'Gagal memuat':'Memuat kota'):'');
-  const t=S.brief.querySelector('.tip');if(t)t.innerHTML=TIPS[tip%TIPS.length];}
+  const t=S.brief.querySelector('.tip');if(t)t.innerHTML=TIPS[tip%TIPS.length];
+  if(nanti&&(bad||!dis)){nanti=false;if(!bad&&!start.hidden)setTimeout(()=>{if(!start.hidden&&!go.disabled){snd('mulai');go.click();}},0);}}
 new MutationObserver(()=>ways()).observe(go,{attributes:true,childList:true,characterData:true,subtree:true});if(pg)new MutationObserver(()=>ways()).observe(pg,{attributes:true});
 
 // what an operation (or a way home) is about
@@ -97,7 +98,7 @@ function desk(alt){const d=el('div','mn-dt','<div class="in"></div>'),b=cta('go'
 
 // operations
 let sel={k:'op',i:N},aw=0;const same=(a,b)=>a.k===b.k&&a.i===b.i;
-const opsD=desk(`<button data-act="diff">Kesulitan: <b class="dfN"></b></button><button data-go="brief" data-own>Pengarahan</button>${ST?'<button data-act="cine" data-own>Putar pembuka</button>':''}`),film=el('div','mn-film');S.ops.append(opsD,film);
+const opsD=desk(`<button data-act="diff">Kesulitan: <b class="dfN"></b></button><button data-go="brief" data-own>Pengarahan</button>${ST&&!window.HP?'<button data-act="cine" data-own>Putar pembuka</button>':''}`),film=el('div','mn-film');S.ops.append(opsD,film);
 const LAN='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f1e6d0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4 2.500 20h19zM12 4l-1-1.800M12 4l1-1.800M12 20l-3.200-6.500M12 20l3.200-6.500"/></svg>';
 {const add=(k,i)=>{const op=k==='op',a=el('a',op?'op':'hm'),s=op?STG[i-1]:HOME[i-1];a.href=op?page(i):home(i);a.q={k,i};a.style.setProperty('--im',PIC[k](i));if(op&&i===6)a.style.setProperty('--px','25%');a.setAttribute('aria-label',(op?`Operasi ${i}, `:'Adegan ')+s[0]);film.append(a);};for(let i=1;i<=NS;i++){add('op',i);const h=HA.indexOf(i);if(h>=0)add('hm',h+1);}}
 function drawFilm(){for(const a of film.children){const {k,i}=a.q,p=PROG[i];a.innerHTML=k==='op'?`<i class="rg">${mark(i)}<u>${i}</u></i>${p&&p.rank?`<i class="rk" style="font-style:normal" title="Peringkat terbaik">${p.rank}</i>`:''}<span class="tx"><b>${STG[i-1][0]}</b><small>${STG[i-1][2]}</small></span>`:LAN+`<span class="tx"><b>${HOME[i-1][0]}</b><small>Setelah ${STG[HA[i-1]-1][0]}</small></span>`;}
@@ -129,7 +130,7 @@ function drawIntel(){let done=0,ch=0,sc=0,s=0;for(let i=1;i<=NS;i++){const p=PRO
 // briefing: the card's own story, plan and enemy count
 const TIPS=['<b>Pukul dari samping atau belakang.</b> Depan tank memantulkan roket.','<b>Tahan Shift saat membidik</b> untuk menahan napas; bidikan jadi tenang.','<b>Jangan dua kali dari tempat yang sama.</b> Mereka ingat dari mana tembakan datang.','<b>H, J, dan K</b> memberi perintah ke regu: tahan posisi, ikut, atau tembak ke arah bidikanmu.','<b>Terluka parah?</b> Tahan E untuk bangkit, atau tunggu kawan yang dekat.','<b>Sesudah menembak, pindah.</b> Tembok yang sama tidak menolong dua kali.'];let tip=Math.random()*6|0;
 {const ob=$('oBody'),story=ob&&ob.querySelector('p'),intel=ob&&ob.querySelector('.intel'),plan=ob&&ob.querySelector('.plan'),tg=ST&&ST.S[N]&&ST.S[N].tag;
- S.brief.innerHTML=`<div class="mn-hd">${back}<div><h2>${STG[N-1][2]}</h2><p>${STG[N-1][0]}, ${STG[N-1][1]}${tg&&tg[1]?'. '+tg[1].charAt(0).toUpperCase()+tg[1].slice(1):''}</p></div></div><div class="mn-bd"><div class="l"></div><div class="mn-foe"><h3>Kekuatan mereka</h3><h3 class="ch">Tantangan</h3><ul class="mn-ch" id="bfC"></ul></div></div><div class="mn-ft"><div class="mn-alt"><button data-act="diff">Kesulitan: <b class="dfN"></b></button>${ST?'<button data-act="cine">Putar pembuka</button>':''}</div><p class="tip"></p></div>`;
+ S.brief.innerHTML=`<div class="mn-hd">${back}<div><h2>${STG[N-1][2]}</h2><p>${STG[N-1][0]}, ${STG[N-1][1]}${tg&&tg[1]?'. '+tg[1].charAt(0).toUpperCase()+tg[1].slice(1):''}</p></div></div><div class="mn-bd"><div class="l"></div><div class="mn-foe"><h3>Kekuatan mereka</h3><h3 class="ch">Tantangan</h3><ul class="mn-ch" id="bfC"></ul></div></div><div class="mn-ft"><div class="mn-alt"><button data-act="diff">Kesulitan: <b class="dfN"></b></button>${ST&&!window.HP?'<button data-act="cine">Putar pembuka</button>':''}</div><p class="tip"></p></div>`;
  const l=S.brief.querySelector('.l');if(story){story.className='story';l.append(story);}if(plan)l.append(plan);if(intel)S.brief.querySelector('.mn-foe h3').after(intel);
  const b=cta('go');b.q={k:'op',i:N};S.brief.querySelector('.mn-ft').prepend(b);}
 setInterval(()=>{if(cur!=='brief'||start.hidden)return;tip++;const t=S.brief.querySelector('.tip');t.innerHTML=TIPS[tip%TIPS.length];},7000);
@@ -175,7 +176,7 @@ function show(k,fresh){if(k==='main')k='ops';if(k==='ctrl'){group('ctl');k='set'
 function goBack(){if(cur==='pause'){MENU.game&&MENU.game.pause(false);return;}if(!trail.length){if(isTab(cur)&&cur!=='ops'&&!mn.classList.contains('live')){snd('kembali');show('ops',true);}return;}snd('kembali');const k=trail.pop(),t=trail.slice();show(k);trail=t;}
 const turn=d=>{const i=TABS.findIndex(t=>t[0]===cur);if(i<0||mn.classList.contains('live'))return;snd('tab');show(TABS[(i+d+TABS.length)%TABS.length][0]);};
 const leave=u=>{if(leave.on)return;leave.on=1;snd('pilih');mn.classList.add('leave');setTimeout(()=>{(window.HP?HP.pergi(u):location.href=u);},reduce?0:340);};addEventListener('pageshow',e=>{if(e.persisted){leave.on=0;mn.classList.remove('leave');}});
-const enterOp=q=>{if(q.k==='hm'){leave(home(q.i));return;}if(q.i!==N){leave(page(q.i));return;}if(go.disabled&&/GAGAL/i.test(go.textContent)){(window.HP?HP.pergi(location.href):location.reload());return;}if(cur!=='brief'){snd('pilih');if(ST&&!ST.seen()){opening();return;}if(go.disabled||!PROG[N]){show('brief');return;}}if(go.disabled)return;snd('mulai');go.click();};
+const enterOp=q=>{if(q.k==='hm'){leave(home(q.i));return;}if(q.i!==N){leave(page(q.i));return;}if(go.disabled&&/GAGAL/i.test(go.textContent)){(window.HP?HP.pergi(location.href):location.reload());return;}if(window.HP){if(go.disabled){nanti=true;snd('pilih');ways();return;}snd('mulai');go.click();return;}if(cur!=='brief'){snd('pilih');if(ST&&!ST.seen()){opening();return;}if(go.disabled||!PROG[N]){show('brief');return;}}if(go.disabled)return;snd('mulai');go.click();};
 const enter=()=>{if(cur!=='title')return;ses.set('sumud_ttl','1');snd('siap');show('ops',true);};
 mn.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest('button,a');if(b&&b!==mn.hv&&!S.sq.contains(b)&&!b.disabled)snd('geser');mn.hv=b;});
 mn.addEventListener('click',e=>{if(cur==='title'){enter();return;}const b=e.target.closest('button,a');if(!b||film.contains(b)||b.classList.contains('mp-pin')||b.dataset.sq)return;
@@ -219,5 +220,5 @@ const MENU=window.MENU={N,v2,SET,PROG,DIFF,game:null,playing:false,acts:{},show,
 start.append(mn);D.body.classList.add('mn-open');
 ways();{const g=+get('sumud_go',0)===N;show(g||ses.get('sumud_ttl')?'ops':'title',true);
 // coming from a finished stage: straight on with the story
-if(ST&&g){put('sumud_go',0);ses.set('sumud_ttl','1');if(!ST.seen())setTimeout(opening,60);}}
+if(ST&&g){put('sumud_go',0);ses.set('sumud_ttl','1');if(!window.HP&&!ST.seen())setTimeout(opening,60);}}
 })();

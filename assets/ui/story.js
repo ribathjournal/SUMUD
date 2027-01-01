@@ -242,8 +242,8 @@ function play(L,o={}){build();return new Promise(done=>{let i=-1,tm=0,over=false
 const VOP=()=>{const v=W.AUD&&AUD.vo;return v&&v.on&&v.pack?Promise.race([v.pack('s'+N+'.mp3'),new Promise(r=>setTimeout(r,3500))]):Promise.resolve();};
 const seen=()=>get('sumud_seen',{})||{};
 const ST=W.STORY={off:OFF,N,JJ,WHO:cls,S,TALK:TALK[N]||[],get on(){return !!run;},
-  brief(){if(OFF)return Promise.resolve();return VOP().then(()=>play(S[N].brief)).then(()=>{const v=seen();v['b'+N]=1;put('sumud_seen',v);});},
-  out(o={}){if(OFF)return Promise.resolve();return VOP().then(()=>play(o.fall&&S[N].fall?S[N].fall:S[N].out,{out:true,title:false}));},
+  brief(){if(OFF||W.HP)return Promise.resolve();return VOP().then(()=>play(S[N].brief)).then(()=>{const v=seen();v['b'+N]=1;put('sumud_seen',v);});},
+  out(o={}){if(OFF||W.HP)return Promise.resolve();return VOP().then(()=>play(o.fall&&S[N].fall?S[N].fall:S[N].out,{out:true,title:false}));},
   seen:()=>!!seen()['b'+N],
   load(t){if(run&&ui.ctl)ui.ctl.textContent=t||'';},
   // keepsakes
